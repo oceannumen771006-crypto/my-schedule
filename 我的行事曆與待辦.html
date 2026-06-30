@@ -189,6 +189,14 @@
       </div>
       <label>內容</label>
       <textarea id="t_note" placeholder="細節、要附的東西…"></textarea>
+      <label>提醒時機（加進 Google 行事曆時用）</label>
+      <select id="t_remind">
+        <option value="0">截止當天提醒</option>
+        <option value="1" selected>提前 1 天</option>
+        <option value="2">提前 2 天</option>
+        <option value="3">提前 3 天</option>
+        <option value="7">提前 1 週</option>
+      </select>
       <label>顏色分類</label>
       <div class="dots" id="t_dots"></div>
       <input type="hidden" id="t_color" value="0">
@@ -339,18 +347,18 @@ function addTodo(){
   if(!date){toast('請選截止日期');return;}
   const editid=val('t_editid');
   const obj={id:editid||uid(),title,date,time:val('t_time')||'18:00',note:val('t_note'),
-    ci:parseInt(val('t_color')||'0',10),
+    ci:parseInt(val('t_color')||'0',10),rd:parseInt(val('t_remind')||'1',10),
     done:editid?(todos.find(t=>t.id===editid)||{}).done:false};
   if(editid){todos=todos.map(t=>t.id===editid?obj:t);}else{todos.push(obj);}
   save();render();clearTodo();
   toast(editid?'已更新待辦':'已新增待辦');
 }
 function clearTodo(){['t_title','t_note','t_editid'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('t_color').value='0';refreshDots('t');
+  document.getElementById('t_color').value='0';document.getElementById('t_remind').value='1';refreshDots('t');
   document.querySelector('#todoForm h2').innerHTML='<i class="ti ti-square-rounded-plus"></i>新增待辦';}
 function editTodo(id){
   const t=todos.find(x=>x.id===id);if(!t)return;
-  set('t_title',t.title);set('t_date',t.date);set('t_time',t.time);set('t_note',t.note||'');set('t_color',t.ci||0);set('t_editid',t.id);
+  set('t_title',t.title);set('t_date',t.date);set('t_time',t.time);set('t_note',t.note||'');set('t_color',t.ci||0);set('t_remind',t.rd==null?1:t.rd);set('t_editid',t.id);
   refreshDots('t');
   document.querySelector('#todoForm h2').innerHTML='<i class="ti ti-edit"></i>編輯待辦';
   document.getElementById('todoForm').scrollIntoView({behavior:'smooth'});
@@ -358,10 +366,14 @@ function editTodo(id){
 function toggleTodo(id){const t=todos.find(x=>x.id===id);if(t){t.done=!t.done;save();render();}}
 function delTodo(id){if(!confirm('確定刪除這筆待辦？'))return;todos=todos.filter(t=>t.id!==id);save();render();toast('已刪除');}
 
+function rdText(rd){return rd<=0?'截止當天提醒':(rd>=7?'提前 1 週提醒':'提前 '+rd+' 天提醒');}
 function todoCard(t){
   const due=parseDT(t.date,t.time);
   const rel=t.done?{cls:'pill-done',txt:'已完成'}:relText(due);
-  const link=gcalLink({title:'【待辦】'+t.title,start:due,end:new Date(due.getTime()+1800000),note:t.note});
+  const rd=t.rd==null?1:t.rd;
+  const remindAt=rd<=0?new Date(due.getTime()):new Date(due.getFullYear(),due.getMonth(),due.getDate()-rd,9,0,0,0);
+  const dueLabel=(due.getMonth()+1)+'/'+due.getDate();
+  const link=gcalLink({title:'【待辦】'+t.title+'（'+dueLabel+'前）',start:remindAt,end:new Date(remindAt.getTime()+1800000),note:'期限：'+human(due)+' 前完成'+(t.note?'\n'+t.note:'')});
   const c=clr(t.ci);
   return `<div class="item todo ${t.done?'todo-done':''}">
     <div class="strip" style="background:${c.hex}"></div>
@@ -369,6 +381,7 @@ function todoCard(t){
       <div class="check ${t.done?'on':''}" onclick="toggleTodo('${t.id}')">${t.done?'<i class="ti ti-check"></i>':''}</div>
       <div class="title">${esc(t.title)}${rel?`<span class="pill ${rel.cls}">${rel.txt}</span>`:''}</div>
       <div class="when"><i class="ti ti-clock-hour-4"></i>${human(due)} 截止</div>
+      <div class="when" style="color:var(--muted);font-weight:500;margin-top:2px"><i class="ti ti-bell"></i>${rdText(rd)}</div>
       ${t.note?`<div class="meta"><i class="ti ti-note"></i><span>${esc(t.note)}</span></div>`:''}
       <div class="acts">
         <button class="btn btn-line btn-sm" onclick="openGcal('${link.replace(/'/g,"\\'")}')"><i class="ti ti-calendar-plus"></i>加進 Google 行事曆提醒</button>
