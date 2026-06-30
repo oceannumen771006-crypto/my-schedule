@@ -6,18 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="行事曆與待辦">
-<meta name="theme-color" content="#b27a52">
+<meta name="theme-color" content="#3d6488">
 <title>我的行事曆與待辦</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
 <style>
   :root{
-    --clay:#b27a52; --clay-d:#996542; --clay-light:#f1e5d7;
-    --bg:#f4ecdf; --card:#fdf9f2; --field:#f8f1e6;
-    --ink:#4b4138; --muted:#8c8073; --hint:#a99e8e;
-    --line:#e8ddca;
-    --amber:#b07d22; --amber-light:#f6ecd5;
-    --red:#a8503f; --red-light:#f6e3dd;
-    --green:#6f8a4f;
+    --clay:#3d6488; --clay-d:#2d4d6c; --clay-light:#e2ecf4;
+    --bg:#eef2f6; --card:#fbfcfe; --field:#f1f5f9;
+    --ink:#2f3a45; --muted:#73808c; --hint:#96a2ac;
+    --line:#dce4ec;
+    --amber:#9c7414; --amber-light:#f2ecd8;
+    --red:#a8503f; --red-light:#f5e2dd;
+    --green:#2f8a85;
     --radius:16px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -46,7 +46,7 @@
   .panel{display:none;} .panel.active{display:block;}
 
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; margin-bottom:13px; box-shadow:0 1px 3px rgba(120,90,50,.05);}
+    padding:16px; margin-bottom:13px; box-shadow:0 1px 3px rgba(40,70,100,.06);}
   .form-card h2{font-size:15px; margin:0 0 12px; font-weight:600; display:flex; align-items:center; gap:8px; color:var(--clay-d);}
   label{display:block; font-size:13px; color:var(--muted); margin:11px 0 5px; font-weight:500;}
   input,textarea,select{width:100%; font-size:16px; font-family:inherit; color:var(--ink);
@@ -72,7 +72,7 @@
   .btn-ghost:active{background:var(--clay-light);}
 
   .item{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    margin-bottom:12px; position:relative; display:flex; overflow:hidden; box-shadow:0 1px 3px rgba(120,90,50,.05);}
+    margin-bottom:12px; position:relative; display:flex; overflow:hidden; box-shadow:0 1px 3px rgba(40,70,100,.06);}
   .item .strip{width:6px; flex:0 0 6px; background:var(--clay);}
   .item .body{flex:1; min-width:0; padding:14px 15px;}
   .item .title{font-size:16px; font-weight:600; margin:0 0 4px; word-break:break-word; display:flex; align-items:center; flex-wrap:wrap;}
@@ -103,11 +103,11 @@
   .sectlabel{font-size:12px; color:var(--hint); font-weight:600; letter-spacing:1.5px; margin:20px 4px 9px;}
   .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(90px); background:var(--ink);
     color:#fff; padding:13px 22px; border-radius:30px; font-size:14px; z-index:100; transition:transform .3s;
-    box-shadow:0 6px 20px rgba(75,65,56,.3); max-width:88vw; text-align:center; display:flex; align-items:center; gap:7px;}
+    box-shadow:0 6px 20px rgba(30,50,75,.3); max-width:88vw; text-align:center; display:flex; align-items:center; gap:7px;}
   .toast.show{transform:translateX(-50%) translateY(0);}
   .fab{position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:25; width:54px; height:54px;
     border-radius:50%; background:var(--clay); color:#fff; border:none; font-size:24px; line-height:1;
-    box-shadow:0 5px 16px rgba(178,122,82,.45); cursor:pointer; display:none; align-items:center; justify-content:center;}
+    box-shadow:0 5px 16px rgba(61,100,136,.45); cursor:pointer; display:none; align-items:center; justify-content:center;}
 </style>
 </head>
 <body>
@@ -215,11 +215,11 @@
 <script>
 const LS_E='cal_events_v1', LS_T='cal_todos_v1';
 const PALETTE=[
-  {name:'赤陶',hex:'#c8804f',ics:'chocolate'},
-  {name:'抹茶',hex:'#7f9a5b',ics:'olivedrab'},
-  {name:'霧藍',hex:'#6d8aa6',ics:'steelblue'},
-  {name:'柿紅',hex:'#bf5f54',ics:'indianred'},
-  {name:'藤紫',hex:'#9580a6',ics:'mediumpurple'},
+  {name:'縹藍',hex:'#3d6488',ics:'steelblue'},
+  {name:'浅葱',hex:'#3a8f8a',ics:'teal'},
+  {name:'露草',hex:'#5b7fb5',ics:'cornflowerblue'},
+  {name:'藤紫',hex:'#8480b0',ics:'mediumpurple'},
+  {name:'茜紅',hex:'#bf5f54',ics:'indianred'},
   {name:'山吹',hex:'#d2a44f',ics:'goldenrod'},
 ];
 let events=load(LS_E), todos=load(LS_T), curTab='cal';
