@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="行事曆與待辦">
+<meta name="theme-color" content="#b27a52">
+<title>我的行事曆與待辦</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --clay:#b27a52; --clay-d:#996542; --clay-light:#f1e5d7;
+    --bg:#f4ecdf; --card:#fdf9f2; --field:#f8f1e6;
+    --ink:#4b4138; --muted:#8c8073; --hint:#a99e8e;
+    --line:#e8ddca;
+    --amber:#b07d22; --amber-light:#f6ecd5;
+    --red:#a8503f; --red-light:#f6e3dd;
+    --green:#6f8a4f;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    padding-bottom:env(safe-area-inset-bottom);
+    -webkit-font-smoothing:antialiased;
+  }
+  .ti{vertical-align:-2px;}
+  header{
+    background:var(--clay); color:#fdf7ef;
+    padding:calc(env(safe-area-inset-top) + 16px) 20px 16px;
+    position:sticky; top:0; z-index:30;
+  }
+  header h1{font-size:19px; margin:0; font-weight:600; letter-spacing:1px; display:flex; align-items:center; gap:8px;}
+  header p{margin:5px 0 0; font-size:12.5px; opacity:.88; letter-spacing:.3px;}
+  .tabs{display:flex; background:var(--card); position:sticky; top:0; z-index:20; box-shadow:0 1px 0 var(--line);}
+  .tab{flex:1; text-align:center; padding:14px 0; font-size:15px; font-weight:600; color:var(--muted);
+    border-bottom:3px solid transparent; cursor:pointer; user-select:none; display:flex; align-items:center; justify-content:center; gap:6px;}
+  .tab.active{color:var(--clay); border-bottom-color:var(--clay);}
+  .tab .badge{display:inline-block; min-width:19px; padding:0 6px; font-size:11px; line-height:19px;
+    border-radius:10px; background:var(--clay-light); color:var(--clay-d);}
+  main{padding:16px 14px 96px; max-width:680px; margin:0 auto;}
+  .panel{display:none;} .panel.active{display:block;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; margin-bottom:13px; box-shadow:0 1px 3px rgba(120,90,50,.05);}
+  .form-card h2{font-size:15px; margin:0 0 12px; font-weight:600; display:flex; align-items:center; gap:8px; color:var(--clay-d);}
+  label{display:block; font-size:13px; color:var(--muted); margin:11px 0 5px; font-weight:500;}
+  input,textarea,select{width:100%; font-size:16px; font-family:inherit; color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:var(--field);}
+  input:focus,textarea:focus,select:focus{outline:none; border-color:var(--clay);
+    background:#fff; box-shadow:0 0 0 3px var(--clay-light);}
+  textarea{resize:vertical; min-height:62px;}
+  .row{display:flex; gap:11px;} .row>*{flex:1; min-width:0;}
+  .dots{display:flex; gap:11px; padding:4px 2px;}
+  .dot{width:30px; height:30px; border-radius:50%; cursor:pointer; position:relative;
+    border:2px solid transparent; transition:transform .12s;}
+  .dot.on{border-color:var(--ink); transform:scale(1.12);}
+  .dot.on::after{content:"\ea5e"; font-family:"tabler-icons"; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border:none; border-radius:13px;
+    padding:14px 16px; font-size:15.5px; font-weight:600; font-family:inherit; cursor:pointer; width:100%;}
+  .btn-primary{background:var(--clay); color:#fff;}
+  .btn-primary:active{background:var(--clay-d);}
+  .btn-sm{width:auto; padding:10px 14px; font-size:13.5px; border-radius:11px;}
+  .btn-line{background:#fff; color:var(--clay-d); border:1.5px solid var(--clay);}
+  .btn-line:active{background:var(--clay-light);}
+  .btn-ghost{background:var(--field); color:var(--muted); border:1px solid var(--line);}
+  .btn-ghost:active{background:var(--clay-light);}
+
+  .item{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    margin-bottom:12px; position:relative; display:flex; overflow:hidden; box-shadow:0 1px 3px rgba(120,90,50,.05);}
+  .item .strip{width:6px; flex:0 0 6px; background:var(--clay);}
+  .item .body{flex:1; min-width:0; padding:14px 15px;}
+  .item .title{font-size:16px; font-weight:600; margin:0 0 4px; word-break:break-word; display:flex; align-items:center; flex-wrap:wrap;}
+  .item .when{font-size:13px; color:var(--clay-d); font-weight:600; display:flex; align-items:center; gap:5px;}
+  .item .meta{font-size:13px; color:var(--muted); margin-top:5px; word-break:break-word; white-space:pre-wrap;
+    display:flex; align-items:flex-start; gap:5px;}
+  .item .acts{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .item .acts .btn{flex:1;}
+  .pill{display:inline-block; font-size:11.5px; font-weight:700; padding:2px 10px; border-radius:20px; margin-left:8px;}
+  .pill-soon{background:var(--amber-light); color:var(--amber);}
+  .pill-over{background:var(--red-light); color:var(--red);}
+  .pill-done{background:#ece4d6; color:var(--hint);}
+  .todo-done .title{text-decoration:line-through; color:var(--hint);}
+  .todo-done .when{color:var(--hint);}
+  .check{position:absolute; top:14px; right:14px; width:31px; height:31px; border-radius:50%;
+    border:2px solid var(--line); background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-size:17px; color:#fff;}
+  .check.on{background:var(--green); border-color:var(--green);}
+  .item.todo .title{padding-right:40px;}
+  .empty{text-align:center; color:var(--hint); padding:46px 16px; font-size:14px;}
+  .empty .big{font-size:46px; display:block; margin-bottom:10px; opacity:.45;}
+  .hint{font-size:12.5px; color:var(--muted); background:var(--clay-light); border-radius:12px;
+    padding:11px 14px; margin-bottom:14px; line-height:1.6; display:flex; gap:8px;}
+  .hint .ti{color:var(--clay); font-size:18px; flex:0 0 auto; margin-top:1px;}
+  .hint b{color:var(--clay-d);}
+  .tools{margin:2px 0 16px;}
+  .tools .btn{font-size:13.5px; padding:11px;}
+  .sectlabel{font-size:12px; color:var(--hint); font-weight:600; letter-spacing:1.5px; margin:20px 4px 9px;}
+  .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(90px); background:var(--ink);
+    color:#fff; padding:13px 22px; border-radius:30px; font-size:14px; z-index:100; transition:transform .3s;
+    box-shadow:0 6px 20px rgba(75,65,56,.3); max-width:88vw; text-align:center; display:flex; align-items:center; gap:7px;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .fab{position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:25; width:54px; height:54px;
+    border-radius:50%; background:var(--clay); color:#fff; border:none; font-size:24px; line-height:1;
+    box-shadow:0 5px 16px rgba(178,122,82,.45); cursor:pointer; display:none; align-items:center; justify-content:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><i class="ti ti-calendar-heart"></i>我的行事曆與待辦</h1>
+  <p>行程一鍵加進 Google 行事曆，待辦自動排序提醒</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="cal" onclick="switchTab('cal')"><i class="ti ti-calendar"></i>行事曆<span class="badge" id="calBadge">0</span></div>
+  <div class="tab" data-tab="todo" onclick="switchTab('todo')"><i class="ti ti-checklist"></i>待辦清單<span class="badge" id="todoBadge">0</span></div>
+</div>
+
+<main>
+  <!-- ============ 行事曆 ============ -->
+  <section class="panel active" id="panel-cal">
+    <div class="hint">
+      <i class="ti ti-bulb"></i>
+      <span>填好行程按 <b>新增行程</b>，每筆都有 <b>加入 Google 行事曆</b> 按鈕，點一下就帶好欄位。手機提醒交給 Google 行事曆最穩。顏色會顯示在這裡與 <b>.ics 檔</b>，Google 一鍵加入後若要上色在 Google 點一下即可。</span>
+    </div>
+
+    <div class="card form-card" id="calForm">
+      <h2><i class="ti ti-calendar-plus"></i>新增行程</h2>
+      <label>主題 ＊</label>
+      <input id="c_title" placeholder="例如：與客戶王先生會談">
+      <div class="row">
+        <div><label>日期 ＊</label><input id="c_date" type="date"></div>
+        <div><label>開始時間</label><input id="c_start" type="time" value="09:00"></div>
+      </div>
+      <div class="row">
+        <div><label>結束時間</label><input id="c_end" type="time" value="10:00"></div>
+        <div><label>提醒</label>
+          <select id="c_remind">
+            <option value="10">提前 10 分鐘</option>
+            <option value="0">準時</option>
+            <option value="5">提前 5 分鐘</option>
+            <option value="15">提前 15 分鐘</option>
+            <option value="30" selected>提前 30 分鐘</option>
+            <option value="60">提前 1 小時</option>
+            <option value="120">提前 2 小時</option>
+            <option value="1440">提前 1 天</option>
+          </select>
+        </div>
+      </div>
+      <label>地點</label>
+      <input id="c_loc" placeholder="例如：公司會議室 / 視訊">
+      <label>內容備註</label>
+      <textarea id="c_note" placeholder="會議重點、要帶的資料…"></textarea>
+      <label>顏色分類</label>
+      <div class="dots" id="c_dots"></div>
+      <input type="hidden" id="c_color" value="0">
+      <div style="margin-top:15px"><button class="btn btn-primary" onclick="addEvent()"><i class="ti ti-plus"></i>新增行程</button></div>
+      <input type="hidden" id="c_editid">
+    </div>
+
+    <div class="tools">
+      <button class="btn btn-ghost" onclick="exportICS()"><i class="ti ti-download"></i>下載全部行程檔（.ics）</button>
+    </div>
+
+    <div class="sectlabel">即將到來的行程</div>
+    <div id="calList"></div>
+  </section>
+
+  <!-- ============ 待辦清單 ============ -->
+  <section class="panel" id="panel-todo">
+    <div class="hint">
+      <i class="ti ti-bulb"></i>
+      <span>待辦依 <b>截止時間</b> 自動排序，<b>即將到期</b> 標黃、<b>已逾期</b> 標紅。完成點右上角圓圈打勾。也可把待辦 <b>加進 Google 行事曆</b> 幫你提醒。</span>
+    </div>
+
+    <div class="card form-card" id="todoForm">
+      <h2><i class="ti ti-square-rounded-plus"></i>新增待辦</h2>
+      <label>主題 ＊</label>
+      <input id="t_title" placeholder="例如：回覆李小姐保單試算">
+      <div class="row">
+        <div><label>截止日期 ＊</label><input id="t_date" type="date"></div>
+        <div><label>截止時間</label><input id="t_time" type="time" value="18:00"></div>
+      </div>
+      <label>內容</label>
+      <textarea id="t_note" placeholder="細節、要附的東西…"></textarea>
+      <label>顏色分類</label>
+      <div class="dots" id="t_dots"></div>
+      <input type="hidden" id="t_color" value="0">
+      <div style="margin-top:15px"><button class="btn btn-primary" onclick="addTodo()"><i class="ti ti-plus"></i>新增待辦</button></div>
+      <input type="hidden" id="t_editid">
+    </div>
+
+    <div class="sectlabel">待辦事項</div>
+    <div id="todoList"></div>
+  </section>
+</main>
+
+<button class="fab" id="fab" onclick="scrollTop()"><i class="ti ti-arrow-up"></i></button>
+<div class="toast" id="toast"></div>
+
+<script>
+const LS_E='cal_events_v1', LS_T='cal_todos_v1';
+const PALETTE=[
+  {name:'赤陶',hex:'#c8804f',ics:'chocolate'},
+  {name:'抹茶',hex:'#7f9a5b',ics:'olivedrab'},
+  {name:'霧藍',hex:'#6d8aa6',ics:'steelblue'},
+  {name:'柿紅',hex:'#bf5f54',ics:'indianred'},
+  {name:'藤紫',hex:'#9580a6',ics:'mediumpurple'},
+  {name:'山吹',hex:'#d2a44f',ics:'goldenrod'},
+];
+let events=load(LS_E), todos=load(LS_T), curTab='cal';
+
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function save(){localStorage.setItem(LS_E,JSON.stringify(events));localStorage.setItem(LS_T,JSON.stringify(todos));}
+function uid(){return Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+function toast(m){const t=document.getElementById('toast');t.innerHTML='<i class="ti ti-circle-check"></i>'+m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
+function clr(i){return PALETTE[i||0]||PALETTE[0];}
+
+function switchTab(tab){
+  curTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  document.getElementById('panel-cal').classList.toggle('active',tab==='cal');
+  document.getElementById('panel-todo').classList.toggle('active',tab==='todo');
+  scrollTop();
+}
+
+// ---- 顏色選擇 ----
+function buildDots(group){
+  const box=document.getElementById(group+'_dots');
+  box.innerHTML=PALETTE.map((p,i)=>`<span class="dot" data-i="${i}" style="background:${p.hex}" title="${p.name}" onclick="pickColor('${group}',${i})"></span>`).join('');
+  refreshDots(group);
+}
+function pickColor(group,i){document.getElementById(group+'_color').value=i;refreshDots(group);}
+function refreshDots(group){
+  const v=parseInt(document.getElementById(group+'_color').value||'0',10);
+  document.querySelectorAll('#'+group+'_dots .dot').forEach(d=>d.classList.toggle('on',parseInt(d.dataset.i,10)===v));
+}
+
+// ---- 日期工具 ----
+function two(n){return String(n).padStart(2,'0');}
+function fmtStamp(d){return d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'T'+two(d.getHours())+two(d.getMinutes())+'00';}
+function parseDT(dateStr,timeStr){const[y,m,dd]=dateStr.split('-').map(Number);const[hh,mm]=(timeStr||'00:00').split(':').map(Number);return new Date(y,m-1,dd,hh,mm,0,0);}
+const WD=['日','一','二','三','四','五','六'];
+function human(d){
+  const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const that=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const diff=Math.round((that-today)/86400000);
+  let day;
+  if(diff===0)day='今天'; else if(diff===1)day='明天'; else if(diff===2)day='後天';
+  else if(diff===-1)day='昨天';
+  else day=(d.getMonth()+1)+'/'+d.getDate()+'（週'+WD[d.getDay()]+'）';
+  return day+' '+two(d.getHours())+':'+two(d.getMinutes());
+}
+function relText(d){
+  const ms=d-new Date();
+  if(ms<0){const days=Math.ceil(-ms/86400000);return{cls:'pill-over',txt:days<=0?'已逾期':'逾期'+days+'天'};}
+  const mins=Math.round(ms/60000);
+  if(mins<60)return{cls:'pill-soon',txt:mins+'分鐘後'};
+  const hrs=Math.round(mins/60);
+  if(hrs<24)return{cls:'pill-soon',txt:hrs+'小時後'};
+  const days=Math.round(hrs/24);
+  if(days<=3)return{cls:'pill-soon',txt:days+'天後'};
+  return null;
+}
+
+// ---- Google 行事曆連結 ----
+function gcalLink(o){
+  const end=o.end||new Date(o.start.getTime()+3600000);
+  const p=new URLSearchParams();
+  p.set('action','TEMPLATE');
+  p.set('text',o.title);
+  p.set('dates',fmtStamp(o.start)+'/'+fmtStamp(end));
+  if(o.note)p.set('details',o.note);
+  if(o.loc)p.set('location',o.loc);
+  p.set('ctz','Asia/Taipei');
+  return 'https://calendar.google.com/calendar/render?'+p.toString();
+}
+function openGcal(link){window.open(link,'_blank');toast('已開啟 Google 行事曆，按儲存即可');}
+
+// ============ 行程 ============
+function addEvent(){
+  const title=val('c_title'), date=val('c_date');
+  if(!title){toast('請輸入主題');return;}
+  if(!date){toast('請選日期');return;}
+  const editid=val('c_editid');
+  const obj={id:editid||uid(),title,date,start:val('c_start')||'09:00',end:val('c_end'),
+    loc:val('c_loc'),note:val('c_note'),remind:val('c_remind'),ci:parseInt(val('c_color')||'0',10)};
+  if(editid){events=events.map(e=>e.id===editid?obj:e);}else{events.push(obj);}
+  save();render();clearCal();
+  toast(editid?'已更新行程':'已新增行程');
+}
+function clearCal(){['c_title','c_loc','c_note','c_editid'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c_color').value='0';refreshDots('c');
+  document.querySelector('#calForm h2').innerHTML='<i class="ti ti-calendar-plus"></i>新增行程';}
+function editEvent(id){
+  const e=events.find(x=>x.id===id);if(!e)return;
+  set('c_title',e.title);set('c_date',e.date);set('c_start',e.start);set('c_end',e.end||'');
+  set('c_loc',e.loc||'');set('c_note',e.note||'');set('c_remind',e.remind||'30');set('c_color',e.ci||0);set('c_editid',e.id);
+  refreshDots('c');
+  document.querySelector('#calForm h2').innerHTML='<i class="ti ti-edit"></i>編輯行程';
+  switchTab('cal');document.getElementById('calForm').scrollIntoView({behavior:'smooth'});
+}
+function delEvent(id){if(!confirm('確定刪除這筆行程？'))return;events=events.filter(e=>e.id!==id);save();render();toast('已刪除');}
+
+function eventCard(e){
+  const start=parseDT(e.date,e.start);
+  const end=e.end?parseDT(e.date,e.end):null;
+  const link=gcalLink({title:e.title,start,end,loc:e.loc,note:e.note});
+  const c=clr(e.ci);
+  let meta='';
+  if(e.loc)meta+='<div class="meta"><i class="ti ti-map-pin"></i><span>'+esc(e.loc)+'</span></div>';
+  if(e.note)meta+='<div class="meta"><i class="ti ti-note"></i><span>'+esc(e.note)+'</span></div>';
+  return `<div class="item">
+    <div class="strip" style="background:${c.hex}"></div>
+    <div class="body">
+      <div class="title">${esc(e.title)}</div>
+      <div class="when"><i class="ti ti-calendar-event"></i>${human(start)}${end?' – '+two(end.getHours())+':'+two(end.getMinutes()):''}</div>
+      ${meta}
+      <div class="acts">
+        <button class="btn btn-line btn-sm" onclick="openGcal('${link.replace(/'/g,"\\'")}')"><i class="ti ti-calendar-plus"></i>加入 Google 行事曆</button>
+        <button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="editEvent('${e.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="delEvent('${e.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============ 待辦 ============
+function addTodo(){
+  const title=val('t_title'), date=val('t_date');
+  if(!title){toast('請輸入主題');return;}
+  if(!date){toast('請選截止日期');return;}
+  const editid=val('t_editid');
+  const obj={id:editid||uid(),title,date,time:val('t_time')||'18:00',note:val('t_note'),
+    ci:parseInt(val('t_color')||'0',10),
+    done:editid?(todos.find(t=>t.id===editid)||{}).done:false};
+  if(editid){todos=todos.map(t=>t.id===editid?obj:t);}else{todos.push(obj);}
+  save();render();clearTodo();
+  toast(editid?'已更新待辦':'已新增待辦');
+}
+function clearTodo(){['t_title','t_note','t_editid'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('t_color').value='0';refreshDots('t');
+  document.querySelector('#todoForm h2').innerHTML='<i class="ti ti-square-rounded-plus"></i>新增待辦';}
+function editTodo(id){
+  const t=todos.find(x=>x.id===id);if(!t)return;
+  set('t_title',t.title);set('t_date',t.date);set('t_time',t.time);set('t_note',t.note||'');set('t_color',t.ci||0);set('t_editid',t.id);
+  refreshDots('t');
+  document.querySelector('#todoForm h2').innerHTML='<i class="ti ti-edit"></i>編輯待辦';
+  document.getElementById('todoForm').scrollIntoView({behavior:'smooth'});
+}
+function toggleTodo(id){const t=todos.find(x=>x.id===id);if(t){t.done=!t.done;save();render();}}
+function delTodo(id){if(!confirm('確定刪除這筆待辦？'))return;todos=todos.filter(t=>t.id!==id);save();render();toast('已刪除');}
+
+function todoCard(t){
+  const due=parseDT(t.date,t.time);
+  const rel=t.done?{cls:'pill-done',txt:'已完成'}:relText(due);
+  const link=gcalLink({title:'【待辦】'+t.title,start:due,end:new Date(due.getTime()+1800000),note:t.note});
+  const c=clr(t.ci);
+  return `<div class="item todo ${t.done?'todo-done':''}">
+    <div class="strip" style="background:${c.hex}"></div>
+    <div class="body">
+      <div class="check ${t.done?'on':''}" onclick="toggleTodo('${t.id}')">${t.done?'<i class="ti ti-check"></i>':''}</div>
+      <div class="title">${esc(t.title)}${rel?`<span class="pill ${rel.cls}">${rel.txt}</span>`:''}</div>
+      <div class="when"><i class="ti ti-clock-hour-4"></i>${human(due)} 截止</div>
+      ${t.note?`<div class="meta"><i class="ti ti-note"></i><span>${esc(t.note)}</span></div>`:''}
+      <div class="acts">
+        <button class="btn btn-line btn-sm" onclick="openGcal('${link.replace(/'/g,"\\'")}')"><i class="ti ti-calendar-plus"></i>加進 Google 行事曆提醒</button>
+        <button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="editTodo('${t.id}')"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-ghost btn-sm" style="flex:0 0 auto" onclick="delTodo('${t.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============ 渲染 ============
+function render(){
+  const ev=[...events].sort((a,b)=>parseDT(a.date,a.start)-parseDT(b.date,b.start));
+  document.getElementById('calList').innerHTML = ev.length
+    ? ev.map(eventCard).join('')
+    : `<div class="empty"><span class="big"><i class="ti ti-calendar-off"></i></span>還沒有行程<br>在上面填好資料按「新增行程」</div>`;
+  const undone=todos.filter(t=>!t.done).sort((a,b)=>parseDT(a.date,a.time)-parseDT(b.date,b.time));
+  const done=todos.filter(t=>t.done).sort((a,b)=>parseDT(b.date,b.time)-parseDT(a.date,a.time));
+  const all=[...undone,...done];
+  document.getElementById('todoList').innerHTML = all.length
+    ? all.map(todoCard).join('')
+    : `<div class="empty"><span class="big"><i class="ti ti-clipboard-check"></i></span>還沒有待辦<br>在上面填好資料按「新增待辦」</div>`;
+  document.getElementById('calBadge').textContent=events.length;
+  document.getElementById('todoBadge').textContent=undone.length;
+}
+
+// ============ 匯出 .ics（含提醒、顏色）============
+function exportICS(){
+  if(!events.length){toast('目前沒有行程可匯出');return;}
+  let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MyCalTodo//TW//ZH\r\nCALSCALE:GREGORIAN\r\n';
+  events.forEach(e=>{
+    const s=parseDT(e.date,e.start), en=e.end?parseDT(e.date,e.end):new Date(s.getTime()+3600000);
+    ics+='BEGIN:VEVENT\r\n';
+    ics+='UID:'+e.id+'@mycaltodo\r\n';
+    ics+='DTSTART:'+fmtStamp(s)+'\r\n';
+    ics+='DTEND:'+fmtStamp(en)+'\r\n';
+    ics+='SUMMARY:'+icsEsc(e.title)+'\r\n';
+    ics+='COLOR:'+clr(e.ci).ics+'\r\n';
+    if(e.loc)ics+='LOCATION:'+icsEsc(e.loc)+'\r\n';
+    if(e.note)ics+='DESCRIPTION:'+icsEsc(e.note)+'\r\n';
+    const r=parseInt(e.remind||'30',10);
+    if(r>=0){ics+='BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+icsEsc(e.title)+'\r\nTRIGGER:-PT'+r+'M\r\nEND:VALARM\r\n';}
+    ics+='END:VEVENT\r\n';
+  });
+  ics+='END:VCALENDAR\r\n';
+  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='我的行程.ics';a.click();
+  toast('已下載行程檔，打開即可匯入');
+}
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+
+// ---- helpers ----
+function val(id){return document.getElementById(id).value.trim();}
+function set(id,v){document.getElementById(id).value=v;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+(function init(){
+  const t=new Date(), ds=t.getFullYear()+'-'+two(t.getMonth()+1)+'-'+two(t.getDate());
+  document.getElementById('c_date').value=ds;
+  document.getElementById('t_date').value=ds;
+  buildDots('c'); buildDots('t');
+  render();
+  setInterval(render,60000);
+  window.addEventListener('scroll',()=>{document.getElementById('fab').style.display=window.scrollY>300?'flex':'none';});
+})();
+</script>
+</body>
+</html>
